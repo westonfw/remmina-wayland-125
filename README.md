@@ -4,7 +4,7 @@
 
 基于 [Remmina 1.4.43 源码](https://gitlab.com/Remmina/Remmina/-/commit/7be0cf2348d149c6bf5bd882fe91d3bec7d6aebb)，保留上游版权、许可证及本构建使用的补丁。完整源码位于 `source/`。原生呈现使用 Wayland 子表面、viewporter 和 fractional-scale 协议。本版本针对单显示器 RDP；当前验证环境为 Ubuntu Desktop 26.04 x86_64、GNOME Wayland 和 FreeRDP 3。
 
-## 从个人恢复包安装
+## 从预编译安装包恢复
 
 在新系统中登录 GNOME Wayland，先在「设置 → 显示器」把主屏调到 125%。在解压后的目录运行：
 
@@ -12,11 +12,13 @@
 ./restore.py
 ```
 
-个人包自带程序、源码和连接参数。首次连接时输入 Windows 密码，并在出现证书确认时核对远端证书。若新系统缺少运行依赖，在 Ubuntu 26.04 可先运行：
+可从 [GitHub Releases](https://github.com/westonfw/remmina-wayland-125/releases/latest) 下载预编译包，首次安装时填写 Windows 地址和用户名。个人恢复包已包含自己的连接参数。首次连接时输入 Windows 密码，并在出现证书确认时核对远端证书。若新系统缺少运行依赖，在 Ubuntu 26.04 可先运行：
 
 ```bash
 sudo apt install remmina remmina-plugin-rdp remmina-plugin-secret python3-gi
 ```
+
+安装末尾可选择为整个 Ubuntu Dock 启用单击最小化和恢复。输入 `y` 启用，直接回车或输入 `n` 保留现有设置。此选项影响所有应用。
 
 ## 从 GitHub 源码安装
 

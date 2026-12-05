@@ -27,6 +27,37 @@ def quote_arg(path):
         value = value.replace(char, '\\' + char)
     return '"' + value.replace('\\', '\\\\') + '"'
 
+def offer_click_to_minimize():
+    source = Gio.SettingsSchemaSource.get_default()
+    schema = source.lookup("org.gnome.shell.extensions.dash-to-dock", True) if source else None
+    key = "click-action"
+    action = "focus-minimize-or-appspread"
+    if not schema or not schema.has_key(key) or not schema.get_key(key).range_check(GLib.Variant("s", action)):
+        print("当前 Dock 不支持此单击选项，已跳过。")
+        return
+    dock = Gio.Settings.new_full(schema, None, None)
+    if dock.get_string(key) == action:
+        print("Dock 已启用单击最小化和恢复。")
+        return
+    if not dock.is_writable(key):
+        print("Dock 单击设置不可写，已跳过。")
+        return
+    while True:
+        try:
+            answer = input("为整个 Dock 启用单击最小化和恢复？此设置影响所有应用。[y/N] ").strip().casefold()
+        except EOFError:
+            return
+        if answer in ("", "n", "no", "否"):
+            return
+        if answer in ("y", "yes", "是"):
+            break
+        print("请输入 y 或 n，直接回车可保留现有设置。")
+    if dock.set_string(key, action):
+        Gio.Settings.sync()
+        print("已启用 Dock 单击最小化和恢复。")
+    else:
+        print("未能保存 Dock 单击设置。")
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--profile", type=Path, help="Use an existing .remmina file in place")
@@ -107,6 +138,7 @@ Categories=Network;RemoteAccess;
             raise SystemExit("应用已安装。Dock 收藏设置不可写，可从应用菜单固定。")
         Gio.Settings.sync()
     print("已恢复「Windows 桌面（125%）」。可从 Dock 打开连接。")
+    offer_click_to_minimize()
 
 if __name__ == "__main__":
     main()
