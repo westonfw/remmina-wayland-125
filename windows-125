@@ -1,0 +1,20 @@
+#!/usr/bin/python3
+"""Launch the independent RDP client using the primary monitor's desktop scale."""
+import os
+import sys
+from pathlib import Path
+from gi.repository import Gio
+
+bus = Gio.bus_get_sync(Gio.BusType.SESSION)
+state = bus.call_sync("org.gnome.Mutter.DisplayConfig", "/org/gnome/Mutter/DisplayConfig",
+                      "org.gnome.Mutter.DisplayConfig", "GetCurrentState", None, None,
+                      Gio.DBusCallFlags.NONE, 5000, None).unpack()
+primary_scale = next(m[2] for m in state[2] if m[4])
+exe = Path(__file__).resolve().parent / "bin/remmina"
+env = dict(os.environ, GDK_BACKEND="wayland", REMMINA_WAYLAND_PANEL_PERCENT=str(round(primary_scale * 100)))
+env["REMMINA_WINDOWS_SCALE_PERCENT"] = "125"
+app_id = "org.remmina.Remmina.NativePanel125"
+base_config = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config")
+env["XDG_CONFIG_HOME"] = str(base_config / "remmina-wayland-125")
+os.execve(exe, [str(exe), "--name=" + app_id, "--gapplication-app-id=" + app_id,
+                "--no-tray-icon", *sys.argv[1:]], env)

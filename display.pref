@@ -1,0 +1,11 @@
+[remmina_pref]
+save_view_mode=true
+always_show_tab=false
+start_fullscreen=false
+hide_connection_toolbar=true
+default_mode=0
+tab_mode=3
+rdp_quality_0=6F
+rdp_quality_1=7
+rdp_quality_2=1
+rdp_quality_9=80

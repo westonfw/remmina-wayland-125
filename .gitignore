@@ -1,0 +1,5 @@
+/build/
+/payload/
+/personal/
+__pycache__/
+*.remmina
