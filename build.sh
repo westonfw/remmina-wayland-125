@@ -2,6 +2,8 @@
 set -euo pipefail
 root=$(cd -- "$(dirname -- "$0")" && pwd)
 build_dir="$root/build"
+mkdir -p "$build_dir"
+touch "$build_dir/.trackerignore"
 cmake -S "$root/source" -B "$build_dir" \
   -DCMAKE_BUILD_TYPE=Release -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
   "-DCMAKE_INSTALL_PREFIX=$root/payload" -DCMAKE_INSTALL_LIBDIR=lib -DREMMINA_PORTABLE_PANEL=ON \
