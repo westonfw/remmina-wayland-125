@@ -155,6 +155,7 @@ void remmina_rdp_panel_hide(GtkWidget *widget)
 		wl_surface_attach(p->surface, NULL, 0, 0);
 		wl_surface_commit(p->surface);
 		p->visible = FALSE;
+		gtk_widget_queue_draw(widget);
 	}
 }
 
@@ -167,7 +168,19 @@ gboolean remmina_rdp_panel_draw(GtkWidget *widget, cairo_surface_t *image, int p
 	    cairo_image_surface_get_format(image) != CAIRO_FORMAT_RGB24 ||
 	    !gtk_widget_translate_coordinates(widget, top, 0, 0, &x, &y))
 		return FALSE;
-	struct wl_surface *parent = gdk_wayland_window_get_wl_surface(gtk_widget_get_window(top));
+	GdkWindow *window = gtk_widget_get_window(top);
+	if (!window) return FALSE;
+	/* A nested RDP session needs the frame in the GTK window that Mutter captures. */
+	GdkMonitor *monitor = gdk_display_get_monitor_at_window(gtk_widget_get_display(widget), window);
+	if (monitor && g_strcmp0(gdk_monitor_get_manufacturer(monitor), "MetaVendor") == 0 &&
+	    g_strcmp0(gdk_monitor_get_model(monitor), "Virtual remote monitor") == 0) {
+		if (!g_object_get_data(G_OBJECT(widget), "remmina-rdp-virtual-monitor")) {
+			g_message("RDP: using GTK rendering on the Mutter virtual remote monitor");
+			g_object_set_data(G_OBJECT(widget), "remmina-rdp-virtual-monitor", GINT_TO_POINTER(1));
+		}
+		return FALSE;
+	}
+	struct wl_surface *parent = gdk_wayland_window_get_wl_surface(window);
 	if (!parent) return FALSE;
 	Panel *p = g_object_get_data(G_OBJECT(widget), PANEL_KEY);
 	if (p && p->parent != parent) {

@@ -11,8 +11,9 @@ state = bus.call_sync("org.gnome.Mutter.DisplayConfig", "/org/gnome/Mutter/Displ
                       Gio.DBusCallFlags.NONE, 5000, None).unpack()
 primary_scale = next(m[2] for m in state[2] if m[4])
 exe = Path(__file__).resolve().parent / "bin/remmina"
-env = dict(os.environ, GDK_BACKEND="wayland", REMMINA_WAYLAND_PANEL_PERCENT=str(round(primary_scale * 100)))
-env["REMMINA_WINDOWS_SCALE_PERCENT"] = "125"
+percent = str(round(primary_scale * 100))
+env = dict(os.environ, GDK_BACKEND="wayland", REMMINA_WAYLAND_PANEL_PERCENT=percent,
+           REMMINA_WINDOWS_SCALE_PERCENT=percent)
 app_id = "org.remmina.Remmina.NativePanel125"
 base_config = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config")
 env["XDG_CONFIG_HOME"] = str(base_config / "remmina-wayland-125")

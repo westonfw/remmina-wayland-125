@@ -1,12 +1,12 @@
 # Remmina Wayland 125%
 
-在 GNOME Wayland 主屏上，以物理像素显示最大化的 Windows RDP 窗口，并向 Windows 请求 125% 桌面缩放。连接窗口最大化时隐藏标题栏，保留 GNOME Dock。Dock 中的「Windows 桌面（125%）」直接打开指定连接。
+每次从 Dock 启动时，客户端读取 Ubuntu 主屏的缩放比例，并向 Windows RDP 请求相同比例。主屏为 100%、125% 或 150% 时，Windows 会话也分别请求 100%、125% 或 150%。连接窗口最大化时隐藏标题栏，保留 GNOME Dock。Dock 中的「Windows 桌面（125%）」直接打开指定连接。
 
-基于 [Remmina 1.4.43 源码](https://gitlab.com/Remmina/Remmina/-/commit/7be0cf2348d149c6bf5bd882fe91d3bec7d6aebb)，保留上游版权、许可证及本构建使用的补丁。完整源码位于 `source/`。原生呈现使用 Wayland 子表面、viewporter 和 fractional-scale 协议。本版本针对单显示器 RDP；当前验证环境为 Ubuntu Desktop 26.04 x86_64、GNOME Wayland 和 FreeRDP 3。
+基于 [Remmina 1.4.43 源码](https://gitlab.com/Remmina/Remmina/-/commit/7be0cf2348d149c6bf5bd882fe91d3bec7d6aebb)，保留上游版权、许可证及本构建使用的补丁。完整源码位于 `source/`。在物理显示器上，原生呈现使用 Wayland 子表面、viewporter 和 fractional-scale 协议。在 Mac → Ubuntu → Windows 等嵌套连接中，若窗口位于 GNOME Mutter 的虚拟远程显示器上，则直接在 GTK 窗口中绘制，避免外层会话捕获时出现黑屏或局部停更。本版本针对单显示器 RDP；当前验证环境为 Ubuntu Desktop 26.04 x86_64、GNOME Wayland 和 FreeRDP 3。
 
 ## 从预编译安装包恢复
 
-在新系统中登录 GNOME Wayland，先在「设置 → 显示器」把主屏调到 125%。在解压后的目录运行：
+在新系统中登录 GNOME Wayland，在「设置 → 显示器」选择适合主屏的缩放比例。在解压后的目录运行：
 
 ```bash
 ./restore.py
